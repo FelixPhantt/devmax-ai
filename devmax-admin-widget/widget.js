@@ -11,6 +11,7 @@ const { gray, accent, t, second, hero, quiet, round, root } = system({ ground: {
 const FUI = {"p":[["M",1,0.688],["C",1,0.791,0.916,0.875,0.812,0.875],["L",0.188,0.875],["C",0.084,0.875,0,0.791,0,0.688],["L",0,0.4],["L",1,0.4],["L",1,0.688],["Z"],["M",0.206,0.6],["C",0.185,0.6,0.168,0.617,0.168,0.638],["C",0.168,0.658,0.185,0.675,0.206,0.675],["L",0.402,0.675],["C",0.423,0.675,0.439,0.658,0.439,0.638],["C",0.439,0.617,0.423,0.6,0.402,0.6],["L",0.206,0.6],["Z"],["M",0.813,0.125],["C",0.916,0.125,1,0.209,1,0.313],["L",1,0.325],["L",0,0.325],["L",0,0.313],["C",0,0.209,0.084,0.125,0.188,0.125],["L",0.812,0.125],["Z"]],"r":[["M",0.413,0.069],["C",0.438,0.015,0.509,0.014,0.537,0.064],["L",0.539,0.069],["L",0.646,0.3],["L",0.892,0.333],["C",0.949,0.341,0.974,0.416,0.93,0.459],["L",0.751,0.635],["L",0.796,0.886],["C",0.807,0.948,0.745,0.992,0.694,0.964],["L",0.476,0.842],["L",0.258,0.964],["C",0.208,0.992,0.145,0.948,0.156,0.886],["L",0.201,0.635],["L",0.022,0.459],["C",-0.021,0.416,0.003,0.341,0.061,0.333],["L",0.307,0.3],["L",0.413,0.069],["Z"]],"m":[["M",0.95,0.663],["C",0.95,0.794,0.844,0.9,0.712,0.9],["L",0.288,0.9],["C",0.156,0.9,0.05,0.794,0.05,0.663],["L",0.05,0.39],["L",0.454,0.548],["C",0.483,0.56,0.517,0.56,0.546,0.548],["L",0.95,0.39],["L",0.95,0.663],["Z"],["M",0.712,0.1],["C",0.835,0.1,0.935,0.192,0.948,0.311],["L",0.519,0.479],["C",0.507,0.483,0.493,0.483,0.481,0.479],["L",0.052,0.311],["C",0.065,0.192,0.166,0.1,0.288,0.1],["L",0.712,0.1],["Z"]]};
 const FORMATS = new Map(), formatOf = (locale, options) => { const key = locale + JSON.stringify(options); if (!FORMATS.has(key)) FORMATS.set(key, new Intl.DateTimeFormat(locale, options)); return FORMATS.get(key); };
 const count = (n, one, many = one + "s") => n + " " + (+n === 1 ? one : many);
+const ADMIN = "https://www.devmax.dev/admin?tab=", tabOf = k => (k === "p" ? "payments" : k === "r" ? "ratings" : "emails");   // each row opens its page of the admin panel
 const EVERY = 30, LEFT = { maxWidth: "infinity", frameAlign: "leading" };
 const num = v => (typeof v === "number" && isFinite(v) ? v : 0), str = v => (typeof v === "string" ? v : "");
 const group = n => String(Math.round(n)).replace(/\B(?=(\d{3})+$)/g, ",");
@@ -60,16 +61,16 @@ widget = {
     const kindOf = x => (x.k === "p" ? "Purchase " + x.val : x.k === "r" ? "Rating " + x.val : "Email");
     const mark = x => Path({ d: FUI[x.k] || FUI.m, fill: accent, width: 18, height: 17, margin: { horizontal: 1 }, label: x.k === "p" ? "Purchase" : x.k === "r" ? "Rating" : "Email" });
     const kind = x => (x.k === "p" ? "Purchase · " + x.val : x.k === "r" ? "Rating " + x.val + (x.meta ? " · " + x.meta : "") : x.meta || "Email");
-    const rows = rh => s.feed.map(x => small
+    const rows = rh => s.feed.map(x => HStack({ spacing: 0, height: rh, ...LEFT }, Link(ADMIN + tabOf(x.k), small
       ? VStack({ align: "leading", spacing: 4, height: rh, ...LEFT }, t(x.who, 13, "semibold", { privacy: true, lineLimit: 2, textAlign: "leading", ...LEFT }), second(kindOf(x), 13, { privacy: true, ...LEFT }))
       : tall ? HStack({ spacing: 10, height: rh, ...LEFT }, mark(x), VStack({ align: "leading", spacing: 4, ...LEFT }, HStack({ spacing: 8, ...LEFT }, t(x.who, 13, "semibold", { privacy: true, ...LEFT }), second(when(x.at), 13, { fixedSize: true })), second(kind(x), 13, { privacy: true, ...LEFT })))
-      : HStack({ spacing: 8, height: rh, ...LEFT }, mark(x), VStack({ align: "leading", spacing: 4, ...LEFT }, t(x.who, 13, "semibold", { privacy: true, ...LEFT }), second(metaOf(x), 13, { privacy: true, ...LEFT }))));
+      : HStack({ spacing: 8, height: rh, ...LEFT }, mark(x), VStack({ align: "leading", spacing: 4, ...LEFT }, t(x.who, 13, "semibold", { privacy: true, ...LEFT }), second(metaOf(x), 13, { privacy: true, ...LEFT }))))));
     const none = VStack({ align: "leading", spacing: 4, ...FULL, frameAlign: "leading" }, Icon("check", { font: 17, color: gray }), line("Nothing new"));
     const feed = (rh, head) => (s.feed.length ? List({ id: "feed", spacing: 0 }, head, rows(rh)) : none);
-    const big = (font, o = {}) => t(money(st.rev), font, "bold", { privacy: true, accentable: true, contentTransition: "numericText", ...o });
+    const plain = (font, o = {}) => t(money(st.rev), font, "bold", { privacy: true, accentable: true, contentTransition: "numericText", ...o }), big = (font, o) => Link(ADMIN + "payments", plain(font, o));
     const aged = font => Text({ date: s.at, style: "relative" }, { font, color: gray, lineLimit: 1, ...LEFT });
     if (small) return VStack({ ...root, align: "leading", spacing: 4 },
-      HStack({ height: 34, spacing: 0, ...LEFT }, wordy ? null : big(28, { minScale: 0.6, ...LEFT }), Spacer({ minLength: 0 }), btn),
+      HStack({ height: 34, spacing: 0, ...LEFT }, wordy ? null : plain(28, { minScale: 0.6, ...LEFT }), Spacer({ minLength: 0 }), btn),
       feed(60, Header({ height: 24 }, showAge ? aged(13) : second("Revenue", 13, LEFT))));
     if (!tall) return HStack({ ...root, align: "top", spacing: 12 },
       s.feed.length ? feed(45, Header({ height: 32 }, t("Newest", 15, "semibold", LEFT))) : none,

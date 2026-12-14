@@ -1,8 +1,8 @@
 {
- "skill": "73843462.caf349a9",
+ "skill": "73843462.1b85faaf",
  "harness": "1.1",
  "name": "Devmax Admin",
- "prompt": "Build my Devmax admin widget for iPhone using the devmax_admin tool from my Devmax connector: the admin summary with headline numbers and the newest purchases, ratings and emails. Dark charcoal look like a news feed widget: bold white titles, gray meta lines.",
+ "prompt": "Build my Devmax admin widget for iPhone using the devmax_admin tool from my Devmax connector: the admin summary with headline numbers and the newest purchases, ratings and emails. Dark charcoal look like a news feed widget: bold white titles, gray meta lines. A tap on a row or on the revenue opens that page of the admin panel.",
  "look": {
   "level": 2,
   "style": "Charcoal wells",
@@ -12,7 +12,9 @@
   "palette": "charcoal ground, white ink, gray meta lines, green marks",
   "type": "default, title 17, hero 34, rows 13 over 13"
  },
- "hosts": [],
+ "hosts": [
+  "www.devmax.dev"
+ ],
  "location": false,
  "settings": [],
  "connector": {
