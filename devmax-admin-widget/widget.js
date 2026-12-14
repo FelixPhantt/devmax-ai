@@ -6,7 +6,7 @@ const system = ({ ground = { light: "#FFFFFF", dark: "#1F1F1F" }, well = { light
     round: (icon, label, action, args, o = {}) => Button({ action, args }, Icon(icon, { label, font: 17, color: gray, width: 32, height: 32, ...o })),
     hero: (label, value, font = 34, o = {}) => VStack({ align: "leading", spacing: 2 }, t(label, 15, "regular", { color: gray }), t(value, font, "bold", { contentTransition: "numericText", accentable: true, ...o })),
     root: { containerBackground: { linear: [ground, ground] }, tint: accent, color: ink, lineGap: 3, padding: 4, ...FULL } }; };
-const { gray, accent, t, second, hero, quiet, round, root } = system({ ground: { light: "#1942C3", dark: "#15318F" }, well: { light: "#1639A7", dark: "#102670" }, ink: "#FFFFFF", gray: "#FFFFFFB3", accent: "#FFD84D", muted: { light: "#FFFFFFB0", dark: "#FFFFFF91" } });
+const { gray, accent, t, second, hero, quiet, round, root } = system({ ground: { light: "#2A2A2D", dark: "#1C1C1E" }, well: { light: "#3A3A3D", dark: "#2C2C2E" }, ink: "#FFFFFF", gray: "#FFFFFFA6", accent: "#30D158", muted: "#FFFFFF8C" });
 const FORMATS = new Map(), formatOf = (locale, options) => { const key = locale + JSON.stringify(options); if (!FORMATS.has(key)) FORMATS.set(key, new Intl.DateTimeFormat(locale, options)); return FORMATS.get(key); };
 const count = (n, one, many = one + "s") => n + " " + (+n === 1 ? one : many);
 const EVERY = 30, LEFT = { maxWidth: "infinity", frameAlign: "leading" };
@@ -57,8 +57,10 @@ widget = {
     const metaOf = x => (x.k === "p" ? x.val + " · " + when(x.at) : x.k === "r" ? x.val + " · " + x.meta : x.meta || when(x.at));
     const kindOf = x => (x.k === "p" ? "Purchase " + x.val : x.k === "r" ? "Rating " + x.val : "Email");
     const mark = x => (x.k === "p" ? Icon("coins", { font: 17, color: accent, width: 20, label: "Purchase" }) : x.k === "r" ? Icon("star", { font: 17, color: accent, width: 20, label: "Rating" }) : Icon("envelope", { font: 17, color: accent, width: 20, label: "Email" }));
+    const kind = x => (x.k === "p" ? "Purchase · " + x.val : x.k === "r" ? "Rating " + x.val + (x.meta ? " · " + x.meta : "") : x.meta || "Email");
     const rows = rh => s.feed.map(x => small
       ? VStack({ align: "leading", spacing: 4, height: rh, ...LEFT }, t(x.who, 13, "semibold", { privacy: true, lineLimit: 2, textAlign: "leading", ...LEFT }), second(kindOf(x), 13, { privacy: true, ...LEFT }))
+      : tall ? HStack({ spacing: 10, height: rh, ...LEFT }, mark(x), VStack({ align: "leading", spacing: 4, ...LEFT }, HStack({ spacing: 8, ...LEFT }, t(x.who, 13, "semibold", { privacy: true, ...LEFT }), second(when(x.at), 13, { fixedSize: true })), second(kind(x), 13, { privacy: true, ...LEFT })))
       : HStack({ spacing: 8, height: rh, ...LEFT }, mark(x), VStack({ align: "leading", spacing: 4, ...LEFT }, t(x.who, 13, "semibold", { privacy: true, ...LEFT }), second(metaOf(x), 13, { privacy: true, ...LEFT }))));
     const none = VStack({ align: "leading", spacing: 4, ...FULL, frameAlign: "leading" }, Icon("check", { font: 17, color: gray }), line("Nothing new"));
     const feed = (rh, head) => (s.feed.length ? List({ id: "feed", spacing: 0 }, head, rows(rh)) : none);
